@@ -23,6 +23,8 @@ jobs:
           git config user.email "builder@users.noreply.github.com"
           git fetch https://github.com/JACoders/OpenJK.git refs/pull/1309/head
           git cherry-pick FETCH_HEAD
+          git fetch https://github.com/JACoders/OpenJK.git refs/pull/1355/head
+          git cherry-pick FETCH_HEAD
           git log -1 --oneline
 
       - name: Configure CMake
