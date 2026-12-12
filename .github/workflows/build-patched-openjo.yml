@@ -1,0 +1,59 @@
+name: Build patched OpenJO x64
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout OpenJK
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Apply PR 1309
+        shell: bash
+        run: |
+          git config user.name "OpenJO Builder"
+          git config user.email "builder@users.noreply.github.com"
+          git fetch https://github.com/JACoders/OpenJK.git refs/pull/1309/head
+          git cherry-pick FETCH_HEAD
+          git log -1 --oneline
+
+      - name: Configure CMake
+        run: >
+          cmake -S . -B build
+          -G "Visual Studio 17 2022"
+          -A x64
+          -DBuildJK2SPEngine=ON
+          -DBuildJK2SPGame=ON
+          -DBuildJK2SPRdVanilla=ON
+          -DBuildSPEngine=OFF
+          -DBuildSPGame=OFF
+          -DBuildSPRdVanilla=OFF
+          -DBuildMPEngine=OFF
+          -DBuildMPGame=OFF
+          -DBuildMPCGame=OFF
+          -DBuildMPUI=OFF
+          -DBuildMPDed=OFF
+          -DBuildMPRdVanilla=OFF
+          -DBuildMPRend2=OFF
+          -DBuildPortableVersion=OFF
+
+      - name: Compile
+        run: cmake --build build --config Release --parallel
+
+      - name: Install
+        run: cmake --install build --config Release --prefix install
+
+      - name: Upload OpenJO
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenJO-Windows-x64-Patched-1309
+          path: install/JediOutcast/
+          if-no-files-found: error
